@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cloud Login - Secure Access</title>
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --secondary-color: #a29bfe;
+            --bg-color: #f0f2f5;
+            --card-bg: #ffffff;
+            --text-color: #2d3436;
+            --input-border: #dfe6e9;
+            --error-color: #ff7675;
+            --success-color: #55efc4;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background: var(--bg-color);
+            background-image: radial-gradient(at 0% 0%, hsla(253,16%,7%,1) 0, transparent 50%), 
+                              radial-gradient(at 50% 0%, hsla(225,39%,30%,1) 0, transparent 50%), 
+                              radial-gradient(at 100% 0%, hsla(339,49%,30%,1) 0, transparent 50%);
+            height: 100vh;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 420px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 50px 40px;
+            border-radius: 24px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            animation: slideIn 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        h2 {
+            color: var(--text-color);
+            margin-bottom: 8px;
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        p.subtitle {
+            color: #636e72;
+            margin-bottom: 35px;
+            font-size: 15px;
+        }
+
+        .input-group {
+            margin-bottom: 24px;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #636e72;
+            font-weight: 600;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid var(--input-border);
+            border-radius: 12px;
+            box-sizing: border-box;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: #fdfdfd;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+            background: #fff;
+        }
+
+        button {
+            width: 100%;
+            padding: 16px;
+            background: var(--primary-gradient);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+            margin-top: 10px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .error-msg {
+            background: rgba(255, 118, 117, 0.1);
+            color: var(--error-color);
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            display: none;
+            border: 1px solid rgba(255, 118, 117, 0.2);
+        }
+
+        .success-msg {
+            background: rgba(85, 239, 196, 0.1);
+            color: var(--success-color);
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            display: none;
+            border: 1px solid rgba(85, 239, 196, 0.2);
+        }
+
+        .toggle-container {
+            margin-top: 30px;
+            font-size: 14px;
+            color: #636e72;
+        }
+
+        .toggle-container a {
+            color: #764ba2;
+            font-weight: 700;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .toggle-container a:hover {
+            color: #667eea;
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+<div class="login-card">
+    <h2 id="title">Cloud Access Login</h2>
+    <p class="subtitle" id="subtitle">Enter your credentials to access your cloud storage.</p>
+    
+    <div class="input-group">
+        <label for="username">Username</label>
+        <input type="text" id="username" placeholder="e.g. admin">
+    </div>
+    
+    <div class="input-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" placeholder="••••••••">
+    </div>
+    
+    <button id="mainBtn" onclick="handleAuth()">Login to Cloud</button>
+    
+    <div id="error" class="error-msg"></div>
+    <div id="success" class="success-msg">Registration successful! Please login.</div>
+    
+    <div class="toggle-container">
+        <span id="toggleText">Don't have an account?</span> 
+        <a href="#" onclick="toggleMode()" id="toggleBtn">Create account</a>
+    </div>
+</div>
+
+<script>
+    let isLogin = true;
+
+    // Dynamically set API URL based on the current address (localhost or IP)
+    let API_URL = window.location.origin;
+
+    // Detect if the file is opened directly (file://)
+    if (window.location.protocol === 'file:') {
+        alert("CRITICAL ERROR: You opened the HTML file directly in the browser. Please use the server URL instead (e.g., http://localhost:3000/login)");
+        // Fallback for development if needed, but the server is running on 3000
+        API_URL = 'http://localhost:3000';
+    }
+
+    function toggleMode() {
+        isLogin = !isLogin;
+        const title = document.getElementById('title');
+        const subtitle = document.getElementById('subtitle');
+        const mainBtn = document.getElementById('mainBtn');
+        const toggleText = document.getElementById('toggleText');
+        const toggleBtn = document.getElementById('toggleBtn');
+
+        title.innerText = isLogin ? 'Cloud Access Login' : 'Create Cloud Account';
+        subtitle.innerText = isLogin ? 'Enter your credentials to access your cloud storage.' : 'Sign up for a free simulated cloud account today.';
+        mainBtn.innerText = isLogin ? 'Login to Cloud' : 'Create Account';
+        toggleText.innerText = isLogin ? "Don't have an account?" : "Already have an account?";
+        toggleBtn.innerText = isLogin ? 'Create account' : 'Sign in';
+        
+        document.getElementById('error').style.display = 'none';
+        document.getElementById('success').style.display = 'none';
+    }
+
+    async function handleAuth() {
+        const user = document.getElementById('username').value;
+        const pass = document.getElementById('password').value;
+        const errorDiv = document.getElementById('error');
+        const successDiv = document.getElementById('success');
+        const mainBtn = document.getElementById('mainBtn');
+
+        errorDiv.style.display = 'none';
+        successDiv.style.display = 'none';
+
+        if (!user || !pass) return alert('Please fill all fields');
+
+        const endpoint = isLogin ? '/login' : '/register';
+        
+        // Disable button to prevent multiple requests
+        const originalText = mainBtn.innerText;
+        mainBtn.innerText = 'Connecting...';
+        mainBtn.disabled = true;
+
+        try {
+            const response = await fetch(`${API_URL}${endpoint}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username: user, password: pass })
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+                if (isLogin) {
+                    localStorage.setItem('cloud_token', data.token);
+                    localStorage.setItem('cloud_user', data.username);
+                    window.location.href = '/';
+                } else {
+                    successDiv.style.display = 'block';
+                    toggleMode(); // Switch back to login
+                }
+            } else {
+                errorDiv.innerText = data.message || 'Error occurred';
+                errorDiv.style.display = 'block';
+            }
+        } catch (err) {
+            console.error('Auth error:', err);
+            alert('Could not connect to server at ' + API_URL);
+        } finally {
+            mainBtn.innerText = originalText;
+            mainBtn.disabled = false;
+        }
+    }
+</script>
+
+</body>
+</html>

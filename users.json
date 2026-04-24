@@ -1,0 +1,22 @@
+[
+  {
+    "username": "admin",
+    "password": "admin123",
+    "token": "simulated-token-admin"
+  },
+  {
+    "username": "Pratyush",
+    "password": "nhitm",
+    "token": "simulated-token-1776973579167"
+  },
+  {
+    "username": "chinmay",
+    "password": "123456",
+    "token": "simulated-token-1776973601258"
+  },
+  {
+    "username": "unknown",
+    "password": "111111",
+    "token": "simulated-token-1776973618481"
+  }
+]

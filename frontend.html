@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cloud Simulation - File Sharing</title>
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --secondary-gradient: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+            --danger-gradient: linear-gradient(135deg, #ff7675 0%, #d63031 100%);
+            --bg-color: #f0f2f5;
+            --card-bg: #ffffff;
+            --text-color: #2d3436;
+            --text-secondary: #636e72;
+            --border-color: #dfe6e9;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background: var(--bg-color);
+            background-image: radial-gradient(at 0% 0%, hsla(253,16%,7%,1) 0, transparent 50%), 
+                              radial-gradient(at 50% 0%, hsla(225,39%,30%,1) 0, transparent 50%), 
+                              radial-gradient(at 100% 0%, hsla(339,49%,30%,1) 0, transparent 50%);
+            margin: 0;
+            padding: 40px 20px;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 40px;
+            border-radius: 24px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            animation: slideIn 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .header-title h2 {
+            margin: 0;
+            color: var(--text-color);
+            font-size: 24px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        .header-title p {
+            margin: 5px 0 0 0;
+            color: var(--text-secondary);
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .upload-section {
+            background: #f8f9fa;
+            display: flex;
+            gap: 15px;
+            margin-bottom: 40px;
+            padding: 25px;
+            border: 2px dashed var(--border-color);
+            border-radius: 16px;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        .upload-section:hover {
+            border-color: #667eea;
+            background: #f0f3ff;
+        }
+
+        input[type="file"] {
+            flex-grow: 1;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        button, .btn-download, .btn-delete, .btn-logout {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-weight: 600;
+            font-size: 13px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            gap: 8px;
+        }
+
+        .btn-upload {
+            background: var(--primary-gradient);
+            color: white;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+            padding: 12px 24px;
+        }
+
+        .btn-view {
+            background: #f1f2f6;
+            color: #2f3542;
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-download-link {
+            background: #3498db;
+            color: white;
+            box-shadow: 0 4px 10px rgba(52, 152, 219, 0.2);
+        }
+
+        .btn-delete {
+            background: var(--danger-gradient);
+            color: white;
+            box-shadow: 0 4px 10px rgba(255, 118, 117, 0.2);
+        }
+
+        .btn-logout {
+            background: #dfe6e9;
+            color: var(--text-color);
+            padding: 8px 16px;
+        }
+
+        button:hover, .btn-download:hover, .btn-delete:hover, .btn-logout:hover {
+            transform: translateY(-2px);
+            opacity: 0.95;
+            filter: brightness(1.05);
+        }
+
+        button:active, .btn-download:active, .btn-delete:active {
+            transform: translateY(0);
+        }
+
+        h3 {
+            color: var(--text-color);
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        li {
+            background: white;
+            margin-bottom: 12px;
+            padding: 16px 20px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        li:hover {
+            transform: scale(1.01);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
+            border-color: #667eea;
+        }
+
+        .file-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            overflow: hidden;
+        }
+
+        .file-icon {
+            width: 36px;
+            height: 36px;
+            background: #f0f3ff;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #667eea;
+            font-size: 18px;
+        }
+
+        .file-name {
+            font-weight: 600;
+            color: var(--text-color);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .actions {
+            display: flex;
+            flex-shrink: 0;
+        }
+
+        /* Admin Panel Styles */
+        .admin-panel {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid var(--border-color);
+            display: none;
+        }
+
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            font-size: 13px;
+        }
+
+        .admin-table th, .admin-table td {
+            text-align: left;
+            padding: 12px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .admin-table th {
+            color: var(--text-secondary);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 11px;
+            letter-spacing: 0.5px;
+        }
+
+        .usage-bar-small {
+            width: 100px;
+            height: 6px;
+            background: #e0e0e0;
+            border-radius: 3px;
+            overflow: hidden;
+            display: inline-block;
+            vertical-align: middle;
+            margin-right: 8px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <div class="header-title">
+            <h2>Cloud Storage Dashboard</h2>
+            <p id="welcome-msg"></p>
+        </div>
+        <button class="btn-logout" onclick="logout()">🚪 Logout</button>
+    </div>
+
+    <div class="upload-section">
+        <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 10px;">
+            <input type="file" id="file">
+            <div id="quota-info" style="font-size: 12px; color: var(--text-secondary); display: none;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+                    <span>Storage Usage</span>
+                    <span id="quota-text">0 / 150 MB</span>
+                </div>
+                <div style="width: 100%; height: 6px; background: #e0e0e0; border-radius: 3px; overflow: hidden;">
+                    <div id="quota-bar" style="width: 0%; height: 100%; background: var(--primary-gradient); transition: width 0.3s ease;"></div>
+                </div>
+            </div>
+        </div>
+        <button class="btn-upload" onclick="upload()">🚀 Upload to Cloud</button>
+    </div>
+
+    <h3>
+        <span>📁</span> Stored Files <span id="file-count" style="background: #667eea; color: white; padding: 2px 10px; border-radius: 20px; font-size: 12px; margin-left: 10px; display: none;">0</span>
+    </h3>
+    <ul id="list"></ul>
+
+    <!-- Admin Panel -->
+    <div id="admin-section" class="admin-panel">
+        <h3><span>🛡️</span> Admin Monitoring Panel</h3>
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Username</th>
+                    <th>Files</th>
+                    <th>Storage Consumed (Quota: 150MB)</th>
+                </tr>
+            </thead>
+            <tbody id="admin-usage-list">
+                <!-- Usage data will be injected here -->
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    // Check if user is logged in
+    const token = localStorage.getItem('cloud_token');
+    const user = localStorage.getItem('cloud_user');
+    if (!token) {
+        window.location.href = '/login';
+    } else {
+        // Only run the rest of the script if we have a token
+        initApp();
+    }
+
+    function initApp() {
+        // Display welcome message
+        if (user) {
+            document.getElementById('welcome-msg').innerText = `Welcome, ${user}!`;
+        }
+
+        // Show Admin Section if user is 'admin'
+        if (user === 'admin') {
+            document.getElementById('admin-section').style.display = 'block';
+            loadAdminUsage();
+        }
+        
+        loadFiles();
+    }
+
+    async function loadAdminUsage() {
+        try {
+            const res = await fetch(`${API_URL}/admin/usage`, {
+                headers: { 'Authorization': token }
+            });
+            if (res.ok) {
+                const usageData = await res.json();
+                const tbody = document.getElementById('admin-usage-list');
+                tbody.innerHTML = '';
+                
+                usageData.forEach(item => {
+                    const usagePercent = Math.min((parseFloat(item.usedMB) / 150) * 100, 100);
+                    const barColor = usagePercent > 90 ? 'var(--danger-gradient)' : 'var(--primary-gradient)';
+                    
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td><strong>${item.username}</strong></td>
+                        <td>${item.fileCount} files</td>
+                        <td>
+                            <div class="usage-bar-small">
+                                <div style="width: ${usagePercent}%; height: 100%; background: ${barColor};"></div>
+                            </div>
+                            ${item.usedMB} MB
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            }
+        } catch (err) {
+            console.error('Error loading admin usage:', err);
+        }
+    }
+
+    // Dynamically set API URL based on the current address (localhost or IP)
+    let API_URL = window.location.origin;
+
+    // Detect if the file is opened directly (file://)
+    if (window.location.protocol === 'file:') {
+        alert("CRITICAL ERROR: You opened the HTML file directly in the browser. Please use the server URL instead (e.g., http://localhost:3000)");
+        // Fallback for development if needed, but the server is running on 3000
+        API_URL = 'http://localhost:3000';
+    }
+
+    function logout() {
+        localStorage.removeItem('cloud_token');
+        localStorage.removeItem('cloud_user');
+        window.location.href = '/login';
+    }
+
+    async function upload() {
+        const fileInput = document.getElementById('file');
+        const file = fileInput.files[0];
+        if (!file) return alert('Please select a file first!');
+
+        const formData = new FormData();
+        formData.append('file', file);
+
+        try {
+            const res = await fetch(`${API_URL}/upload`, {
+                method: 'POST',
+                headers: { 'Authorization': token },
+                body: formData
+            });
+            if (res.ok) {
+                fileInput.value = '';
+                loadFiles();
+                if (user === 'admin') loadAdminUsage();
+            } else if (res.status === 403) {
+                logout();
+            } else {
+                const errorData = await res.json();
+                alert(errorData.message || 'Upload failed');
+            }
+        } catch (err) {
+            console.error(err);
+            alert('Error connecting to server');
+        }
+    }
+
+    async function loadFiles() {
+        try {
+            const res = await fetch(`${API_URL}/files`, {
+                headers: { 'Authorization': token }
+            });
+            
+            if (res.status === 403) {
+                logout();
+                return;
+            }
+
+            const data = await res.json();
+            console.log('Loaded files:', data);
+
+            // Update Quota UI
+            const userFiles = data.filter(f => f.uploadedBy === user);
+            const usedBytes = userFiles.reduce((total, file) => total + (file.size || 0), 0);
+            const limitBytes = 150 * 1024 * 1024;
+            const usedMB = (usedBytes / (1024 * 1024)).toFixed(2);
+            const usagePercent = Math.min((usedBytes / limitBytes) * 100, 100);
+
+            document.getElementById('quota-info').style.display = 'block';
+            document.getElementById('quota-text').innerText = `${usedMB} / 150 MB`;
+            document.getElementById('quota-bar').style.width = `${usagePercent}%`;
+            
+            if (usagePercent > 90) {
+                document.getElementById('quota-bar').style.background = 'var(--danger-gradient)';
+            } else {
+                document.getElementById('quota-bar').style.background = 'var(--primary-gradient)';
+            }
+
+            const fileCountBadge = document.getElementById('file-count');
+            if (data.length > 0) {
+                fileCountBadge.innerText = data.length;
+                fileCountBadge.style.display = 'inline-block';
+            } else {
+                fileCountBadge.style.display = 'none';
+            }
+
+            const list = document.getElementById('list');
+            list.innerHTML = '';
+            
+            if (data.length === 0) {
+                list.innerHTML = '<li style="color: #95a5a6; font-style: italic;">No files in online storage yet</li>';
+                return;
+            }
+
+            data.forEach(file => {
+                const li = document.createElement('li');
+                
+                // For Supabase, the publicUrl is already direct and downloadable.
+                // We add the 'download' query param to force download for any file type.
+                const downloadUrl = `${file.url}?download=${encodeURIComponent(file.name)}`;
+
+                li.innerHTML = `
+                    <div class="file-info">
+                        <div class="file-icon">${file.resourceType === 'image' ? '🖼️' : '📄'}</div>
+                        <div>
+                            <div class="file-name" title="${file.name}">${file.name}</div>
+                            <small style="color: #7f8c8d;">by ${file.uploadedBy} (${file.resourceType})</small>
+                        </div>
+                    </div>
+                    <div class="actions">
+                        <a href="${file.url}" target="_blank" class="btn-download btn-view">👁️ View</a>
+                        <a href="${downloadUrl}" download="${file.name}" class="btn-download btn-download-link">⬇️ Download</a>
+                        <button class="btn-delete" onclick="deleteFile('${file.id}')">🗑️ Delete</button>
+                    </div>
+                `;
+                list.appendChild(li);
+            });
+        } catch (err) {
+            console.error(err);
+        }
+    }
+
+    async function deleteFile(publicId) {
+        if (!confirm('Delete this file from online storage?')) return;
+
+        try {
+            const res = await fetch(`${API_URL}/delete/${publicId}`, {
+                method: 'DELETE',
+                headers: { 'Authorization': token }
+            });
+            if (res.ok) {
+                loadFiles();
+                if (user === 'admin') loadAdminUsage();
+            } else if (res.status === 403) {
+                logout();
+            } else {
+                alert('Delete failed');
+            }
+        } catch (err) {
+            console.error(err);
+            alert('Error connecting to server');
+        }
+    }
+
+    // loadFiles(); // Removed top-level call
+</script>
+
+</body>
+</html>

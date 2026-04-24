@@ -1,0 +1,4 @@
+This is a normal text file for testing the Cloud File Sharing System.
+It contains some basic information and sentences.
+Simulated cloud storage is working correctly.
+End of file.
